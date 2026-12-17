@@ -1,0 +1,221 @@
+.ec {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  background: #10151b;
+  color: #e6edf3;
+  font:
+    13px/1.45 'Inter Variable',
+    Inter,
+    sans-serif;
+  color-scheme: dark;
+  container-type: inline-size;
+}
+.ec > * {
+  flex-shrink: 0;
+}
+.ec-controls,
+.ec-meter,
+.ec-bar,
+.ec-caption,
+.ec-probe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ec-controls,
+.ec-meter,
+.ec-bar,
+.ec-note {
+  padding: 12px 16px;
+  border-bottom: 1px solid #29313b;
+  background: #161b22;
+}
+.ec-controls label,
+.ec-probe {
+  flex: 1;
+  min-width: 0;
+}
+.ec-controls label,
+.ec-note,
+.ec-caption {
+  font-size: 12px;
+  color: #9aaabd;
+}
+.ec select,
+.ec button,
+.ec input {
+  font: inherit;
+  min-width: 0;
+  cursor: pointer;
+  margin: 0;
+  height: 32px;
+  accent-color: #58a6ff;
+}
+.ec select,
+.ec button {
+  color: #e6edf3;
+  background: #10151b;
+  border: 1px solid #344250;
+  border-radius: 5px;
+  padding: 0 8px;
+}
+.ec button {
+  display: inline-grid;
+  place-items: center;
+}
+.ec-controls select,
+.ec input {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+}
+.ec button:hover,
+.ec select:hover {
+  border-color: #58a6ff;
+}
+.ec-bar {
+  padding-block: 8px;
+  font-size: 12px;
+  background: #121920;
+}
+.ec-bar span {
+  margin-left: auto;
+  color: #abbccc;
+  white-space: nowrap;
+}
+.ec-field {
+  flex: 1 0 290px;
+  display: grid;
+  place-items: center;
+  background-image: radial-gradient(#263340 0.9px, transparent 1px);
+  background-size: 18px 18px;
+}
+.ec-field svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 560px;
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+}
+.ec-node {
+  cursor: crosshair;
+}
+.ec-node:hover circle,
+.ec-node:focus circle {
+  stroke: white;
+  fill: #29313b;
+}
+.ec-flow {
+  animation: ec-current linear infinite;
+}
+@keyframes ec-current {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-flow {
+    animation: none;
+  }
+}
+.ec-meter {
+  border-top: 1px solid #29313b;
+}
+.ec-meter strong {
+  font:
+    22px 'IBM Plex Mono',
+    monospace;
+  color: #54d6ac;
+}
+.ec-meter > div {
+  min-width: 142px;
+}
+.ec-probe {
+  gap: 4px;
+}
+.ec-probe select {
+  width: 100%;
+}
+.ec-probe button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: #58a6ff;
+}
+.ec-probe.plus button {
+  color: #ff746f;
+}
+.ec-probe button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.ec-note {
+  background: transparent;
+}
+.ec-note a {
+  display: inline-block;
+  margin: 6px 12px 0 0;
+  color: #58a6ff;
+}
+.ec-mini {
+  height: auto;
+}
+@container (max-width:600px) {
+  .ec-controls {
+    display: grid;
+    gap: 6px;
+  }
+  .ec-controls,
+  .ec-meter,
+  .ec-bar,
+  .ec-note {
+    padding: 9px;
+  }
+  .ec-meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .ec-meter > div {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ec-meter > button {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  .ec-probe button {
+    width: 44px;
+  }
+  .ec-bar {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+.ec-modes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #161b22;
+  border-top: 1px solid #29313b;
+}
+.ec-modes button {
+  font-size: 12px;
+  flex: 1 0 auto;
+  height: 28px;
+}
+.ec-modes button[aria-pressed='true'] {
+  border-color: #58a6ff;
+  background: #18334f;
+  color: #91caff;
+}

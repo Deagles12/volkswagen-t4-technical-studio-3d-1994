@@ -1,0 +1,9 @@
+Studio/node_modules/
+Studio/dist/
+Studio/captures/
+Studio/T4-raw.glb
+Studio/T4-body.blend*
+T4-Source.zip
+Screenshots/
+*.log
+.env*

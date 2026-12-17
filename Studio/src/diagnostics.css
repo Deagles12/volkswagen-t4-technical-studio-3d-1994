@@ -1,0 +1,175 @@
+.t4diag {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  background: #161b22;
+  color: #e6edf3;
+  font:
+    13px/1.48 Inter,
+    system-ui,
+    sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #394553 transparent;
+  overflow-wrap: anywhere;
+}
+.t4diag button,
+.t4diag select,
+.t4diag input {
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+}
+.t4diag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  padding: 4px;
+  border: 0;
+  cursor: pointer;
+  border-radius: 5px;
+  height: auto;
+}
+.t4diag svg {
+  flex: none;
+}
+.t4diag .dg-search,
+.t4diag select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0e131a;
+  border: 1px solid #303b48;
+  padding: 8px 9px;
+  border-radius: 6px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.t4diag .dg-search {
+  color: #aab7c5;
+}
+.t4diag .dg-search:focus-within {
+  border-color: #58a6ff;
+}
+.t4diag input[type='search'] {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: #e6edf3;
+  padding: 0;
+  outline: none;
+  height: 21px;
+}
+.t4diag input::-webkit-search-cancel-button {
+  display: none;
+}
+.t4diag select {
+  font-size: 12px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.t4diag .dg-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px;
+}
+.t4diag h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 16px 0 8px;
+}
+.t4diag h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #99a8b9;
+  font-weight: 600;
+}
+.t4diag h4 span {
+  margin-left: auto;
+  color: #58a6ff;
+}
+.t4diag p {
+  margin: 0 0 9px;
+}
+.t4diag .dg-alert {
+  color: #f5c67a;
+  border-left: 2px solid #db9e45;
+  padding: 9px;
+  background: #30291f;
+}
+.t4diag .dg-tools,
+.t4diag footer {
+  color: #a2afbe;
+  font-size: 12px;
+}
+.t4diag .dg-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.t4diag label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-top: 1px solid #29313b;
+  cursor: pointer;
+  padding: 9px 0;
+  font-weight: 400;
+}
+.t4diag label:has(:checked) {
+  color: #96b5a8;
+}
+.t4diag input[type='checkbox'] {
+  accent-color: #58a6ff;
+  flex: none;
+  margin: 3px 0 0;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.t4diag .dg-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.t4diag .dg-parts button {
+  background: #202833;
+  border: 1px solid #34404e;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.t4diag button.dg-demo {
+  width: 100%;
+  background: #172f49;
+  border: 1px solid #315c8b;
+  color: #8fc5ff;
+  padding: 9px;
+}
+.t4diag button:hover {
+  background: #293d55;
+  color: #a0d0ff;
+}
+.t4diag footer {
+  display: block;
+  margin-top: 18px;
+  border-top: 1px solid #29313b;
+  padding: 12px 0;
+}
+.t4diag footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #58a6ff;
+  margin-left: 6px;
+}
