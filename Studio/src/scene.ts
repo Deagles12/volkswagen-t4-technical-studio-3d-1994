@@ -376,19 +376,22 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
           const start=points[i-1],end=points[i]
           const mid=start.clone().lerp(end,.5);mid.y+=.08
           const path=new T.CatmullRomCurve3([start,mid,end])
-          const mesh=new T.Mesh(new T.TubeGeometry(path,28,.009,8),new T.MeshBasicMaterial({color}))
+          const mesh=new T.Mesh(new T.TubeGeometry(path,28,.009,8),new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true}))
+          mesh.renderOrder=20
           mesh.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(mesh)
           const stripes=plan.wire.color?.split('/').slice(1)||[]
           // Colored bands distinguish documented multi-color insulation at this schematic scale.
           for(let j=0;j<stripes.length;j++)for(let k=1;k<=5;k++){
             const t=(k-.42+j*.20)/6, finish=Math.min(.99,t+.025)
             const stripePath=new T.CatmullRomCurve3([path.getPointAt(t),path.getPointAt((t+finish)/2),path.getPointAt(finish)])
-            const stripe=new T.Mesh(new T.TubeGeometry(stripePath,4,.010,8),new T.MeshBasicMaterial({color:palette[stripes[j]]||0xffffff}))
+            const stripe=new T.Mesh(new T.TubeGeometry(stripePath,4,.010,8),new T.MeshBasicMaterial({color:palette[stripes[j]]||0xffffff,depthTest:false,depthWrite:false,transparent:true}))
+            stripe.renderOrder=21
             stripe.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(stripe)
           }
         }
         points.forEach((point,i)=>{
-          const node=new T.Mesh(new T.SphereGeometry(i===0||i===points.length-1?.025:.018,12,8),new T.MeshBasicMaterial({color:0xe6edf3}))
+          const node=new T.Mesh(new T.SphereGeometry(i===0||i===points.length-1?.025:.018,12,8),new T.MeshBasicMaterial({color:0xe6edf3,depthTest:false,depthWrite:false,transparent:true}))
+          node.renderOrder=22
           node.position.copy(point);node.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(node)
         })
       }
@@ -581,6 +584,9 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
         for(const p of plans)for(const anchor of p.anchors){const [x,y,z]=anchor.point;bounds.expandByPoint(v(x+(s.config.long?extend(x):0),y,z))}
         bounds.getCenter(target);const size=bounds.getSize(v());dir=v(-.80,.56,1)
         r=Math.max(.90,(Math.max(size.x,size.z)*.68+.40)/Math.max(.7,a),size.y*.75+.42)/f
+        if(size.length()<.4 && plans.every(p=>p.anchors.every(anchor=>['fuses','relay'].includes(anchor.part)))){
+          dir=v(1,.19,.20);r=Math.max(.20,.14/a,size.length()*.85)/f
+        }
       }
     }
     eye.copy(target).addScaledVector(dir.normalize(), r)

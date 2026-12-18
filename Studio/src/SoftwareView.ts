@@ -140,7 +140,7 @@ export class SoftwareView {
           if (l < 0 || r < 0 || l + r > 1) continue
           if (mat.wireframe && Math.min(l, r, 1 - l - r) > 0.028) continue
           const z = az + l * (bz - az) + r * (cz - az)
-          if (z <= zbuf[n]) continue
+          if (mat.depthTest && z <= zbuf[n]) continue
           if (!alpha) {
             px[n] = packed
             zbuf[n] = z
