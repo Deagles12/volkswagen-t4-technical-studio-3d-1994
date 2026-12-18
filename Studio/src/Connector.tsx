@@ -5,7 +5,7 @@ export default function Connector({ en }: { en: boolean }) {
       <summary>{t('Роз’єм магнітоли|Radio connector')} · III</summary>
       <p>
         {t(
-          'Штатні alpha / beta / gamma до модельного 1998 р. Нумерація за функціями, без орієнтації штекера.|Original alpha / beta / gamma through model year 1998. Function index, not plug orientation.',
+          'Історична довідка alpha / beta / gamma, не підтверджене розведення контактів T4 1994 за VIN. Нумерація функцій, не орієнтація штекера.|Historical alpha / beta / gamma reference, not a VIN-verified 1994 pinout. Function index, not plug orientation.',
         )}
       </p>
       {[

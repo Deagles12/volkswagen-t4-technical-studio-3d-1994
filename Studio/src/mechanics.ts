@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { archivedFuseRatings } from './archivalWiring.ts'
 
 type V = [number, number, number]
 type Controls = {
@@ -559,7 +560,7 @@ export function mechanics(cylinders: number) {
     cyl(battery, s > 0 ? red : black, -1.68 + s * 0.105, 0.971, 0.579, 0.017, 0.028, 'y')
   box(fuses, dark, -1.12, 0.76, 0.711, 0.068, 0.051, 0.251)
   for (let j = 0; j < 22; j++)
-    box(fuses, [red, blue, gold, teal][j % 4], -1.08, 0.76, 0.596 + j * 0.011, 0.022, 0.031, 0.008)
+    box(fuses, ({10:red,15:blue,20:gold,30:teal})[archivedFuseRatings[j]], -1.08, 0.76, 0.596 + j * 0.011, 0.022, 0.031, 0.008).userData.fuseSlot=j+1
   box(relay, iron, -1.12, 0.835, 0.711, 0.059, 0.098, 0.251)
   for (let j = 0; j < 12; j++)
     box(
@@ -579,7 +580,7 @@ export function mechanics(cylinders: number) {
     if (!(obj instanceof T.Group)) return
     const buckets = new Map<number, T.Mesh[]>()
     for (const child of obj.children) {
-      if (!(child instanceof T.Mesh) || child.userData.link) continue
+      if (!(child instanceof T.Mesh) || (child.userData.link || child.userData.fuseSlot)) continue
       const color = child.material.color.getHex()
       if (!buckets.has(color)) buckets.set(color, [])
       buckets.get(color)!.push(child)

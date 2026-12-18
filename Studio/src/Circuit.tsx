@@ -199,7 +199,7 @@ export default function Circuit({
       </div>
       <div className="ec-bar" style={{ color: fault === 'ok' ? mint : warn }}>
         {fault === 'ok' ? <Activity size={15} /> : <AlertTriangle size={15} />} {status}
-        <span>{alt ? 'B+' : start ? '30 / 50' : (lamp ? 'S1' : 'S21') + ' · ' + m.fuse + ' A'}</span>
+        <span>{alt ? 'B+' : start ? '30 / 50' : (lamp ? 'S1' : 'S21') + ' · ' + m.fuse + ' A · ' + (en ? 'model' : 'модель')}</span>
       </div>
       {!compact && (
         <div className="ec-field">
@@ -278,7 +278,7 @@ export default function Circuit({
               </text>
               <text x="345" y="114" fill="#a8b7c6">
                 {m.fuse
-                  ? (lamp ? 'S1' : 'S21') + ' · ' + m.fuse + ' A'
+                  ? (lamp ? 'S1' : 'S21') + ' · ' + m.fuse + ' A · ' + (en ? 'model' : 'модель')
                   : start
                     ? t('Без запобіжника', 'Unfused')
                     : t('Лінія заряду', 'Charge path')}

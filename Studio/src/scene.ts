@@ -7,7 +7,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { cabin } from './cabin'
 import { mechanics } from './mechanics'
 import { solve } from './circuitModel'
-import { get, useStudio, groupOf, outer, available, depth, select, view } from './state'
+import { fuseRoute } from './fuseRoutes'
+import { get, set, useStudio, groupOf, outer, available, depth, select, view } from './state'
 
 const v = (...p: number[]) => new T.Vector3(...p)
 const pivot: Record<string, T.Vector3> = {
@@ -358,10 +359,11 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
       diag = s.mode === 6 && s.highlight.length > 0,
       expanded = s.mode === 3,
       partsMode = s.mode === 2
+    const focusFuse = active && s.fuseSlot ? fuseRoute(s.fuseSlot) : undefined
     const inner = sel && !outer(sel) && !sel.startsWith('wheel')
     for (const [id, { o, size }] of parts) {
       const high = id === sel || s.highlight.includes(id)
-      const trace = [
+      const trace = focusFuse ? ['fuses','battery', ...focusFuse.parts, ...(focusFuse.trace ? ['wiring','ground'] : [])].includes(id) : [
         'battery',
         s.circuit,
         'ground',
@@ -423,13 +425,17 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
         if (m.emissive) {
           m.emissive.copy(a.emit)
           if (high && !s.isolated) m.emissive.set(diag ? 0xe3580c : 0x07498b)
-          else if (active && trace) m.emissive.set(0x135a83)
+          else if (active && trace) m.emissive.set(focusFuse && focusFuse.parts.includes(id) ? 0x8f4810 : 0x135a83)
           if (sim && id === 'alternator')
             m.emissive.setRGB(0.03, s.drive.load * 0.22, s.drive.load * 0.55)
           if (sim && id.startsWith('brakes')) m.emissive.setRGB(s.drive.brake * 0.64, 0.035, 0.015)
           if (sim && id === 'starter' && s.drive.start) m.emissive.set(0xff860e)
           if (active && id === 'headlightL' && s.circuit === id && m.name.includes('lens'))
             m.emissive.setScalar(Math.min(3, solve(id, s.fault, s.drive.load).current) * Number(s.power))
+        }
+        if(focusFuse && id==='fuses' && n.userData.fuseSlot){
+          if(n.userData.fuseSlot===focusFuse.slot){m.color.set(0xffce67);m.emissive?.set(0xff9600)}
+          else {m.color.multiplyScalar(.28);m.emissive?.set(0x000000)}
         }
         m.wireframe = s.wireframe
         n.userData.ghost = ghost
@@ -439,7 +445,7 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
     for (const t of wires.traces)
       t.mesh.visible =
         (active
-          ? t.id === s.circuit
+          ? focusFuse ? t.id === focusFuse.trace : t.id === s.circuit
           : diag
             ? s.highlight.includes(t.id) ||
               (s.highlight.includes('fuses') && !s.highlight.includes('headlightL') && t.id === 'radio')
@@ -596,7 +602,8 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
       for (let p: T.Object3D | null = o; p; p = p.parent) if (!p.visible) return false
       return !o.userData.ghost && o.userData.id
     })
-    if (hit) select(hit.object.userData.id)
+    if(hit && get().mode===4 && hit.object.userData.id==='fuses') set({fuseView:true,fuseSlot:hit.object.userData.fuseSlot||get().fuseSlot||1,schema:false,selected:'',isolated:''})
+    else if (hit) select(hit.object.userData.id)
     else if (get().selected) select('')
   }
   canvas.ondblclick = () => view('home')
@@ -683,7 +690,7 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
     const flow = solve(s.circuit, s.fault, c.load).current
     for (const t of wires.traces)
       t.points.forEach((p, i) => {
-        p.visible = active && t.mesh.visible && !!flow && s.power
+        p.visible = active && !s.fuseSlot && t.mesh.visible && !!flow && s.power
         if (p.visible) t.path.getPointAt((now * 0.00022 + i / t.points.length) % 1, p.position)
       })
     renderer.render(scene, camera)

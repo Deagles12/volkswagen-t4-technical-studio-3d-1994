@@ -6,6 +6,39 @@ import type { Mesh, Object3D } from 'three'
 import { mechanics } from './src/mechanics.ts'
 import { catalog } from './src/catalog.ts'
 import { readFileSync } from 'node:fs'
+import { documentedParts, historicalFuses, extraHistoricalFuses, modelWires } from './src/wiringEvidence.ts'
+import { archivalWireSegments, archivedFuseRatings } from './src/archivalWiring.ts'
+import { fuseRoutes, routeWires } from './src/fuseRoutes.ts'
+assert.equal(new Set(archivalWireSegments.map(w=>w.id)).size, archivalWireSegments.length)
+assert(archivalWireSegments.length >= 90)
+assert(archivalWireSegments.every(w=>w.gaugeMm2 && w.color && w.fromPin && w.toPin && w.source?.page && w.source?.track && w.lengthMm===null))
+assert.equal(archivedFuseRatings.length,22)
+assert.deepEqual(fuseRoutes.slice(0,22).map(f=>f.slot), Array.from({length:22},(_,i)=>i+1))
+assert.equal(new Set(fuseRoutes.map(f=>f.slot)).size,fuseRoutes.length)
+assert(fuseRoutes.every(f=>f.name[0] && f.name[1]))
+for(const f of fuseRoutes) assert.equal(routeWires(f.slot).length,f.related.length,'missing segment for S'+f.slot)
+assert(routeWires(1).some(w=>w.toPin==='L1/56b'))
+assert(!routeWires(1).some(w=>w.toPin==='L2/56b'))
+assert(routeWires(2).some(w=>w.toPin==='L2/56b'))
+assert(routeWires(21).some(w=>w.toPin==='R T8/7'))
+assert(!routeWires(21).some(w=>w.toPin==='U1/2'))
+assert(routeWires(22).some(w=>w.toPin==='U1/2'))
+assert.equal(routeWires(18).length,0)
+assert(routeWires(39).every(w=>w.id.startsWith('40/3-40-')))
+assert(routeWires(78).some(w=>w.toPin==='V51/1'))
+assert.equal(fuseRoutes.find(f=>f.slot===6)?.diagramAmps,20)
+assert.equal(archivalWireSegments.find(w=>w.id==='40/1-8–11-main-positive')?.gaugeMm2,25)
+assert.equal(archivalWireSegments.find(w=>w.id==='39/8-103-left-low')?.gaugeMm2,1.5)
+const fuseMeshes=mechanics(5).group.getObjectByName('fuses')!.children.filter(n=>n.userData.fuseSlot)
+assert.deepEqual(fuseMeshes.map(n=>n.userData.fuseSlot).sort((a,b)=>a-b),Array.from({length:22},(_,i)=>i+1))
+console.log('Archive conductor records:', archivalWireSegments.length)
+assert.equal(documentedParts.length, 7)
+assert.equal(documentedParts[0].lengthMm, 700)
+assert.deepEqual(historicalFuses.map(f=>f.slot), Array.from({length:22}, (_,i)=>i+1))
+assert.equal(extraHistoricalFuses.length, 6)
+assert.equal(modelWires.length, 8)
+assert(modelWires.every(w=>w.source===null && w.gaugeMm2===null && w.fromPin===null && w.toPin===null && w.fuseAmps===null))
+console.log('OEM evidence: archival fuses and unverified model traces correctly separated')
 
 function verifyCircuits() {
   let cases = 0
