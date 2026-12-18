@@ -58,6 +58,7 @@ import {
 import Connector from './Connector'
 import WiringEvidence from './WiringEvidencePanel'
 import FuseExplorer from './FuseExplorer'
+import WiringLibrary from './WiringLibrary'
 import { fuseRoute } from './fuseRoutes'
 import { Logo, Blueprint } from './BluePrint'
 import {
@@ -834,6 +835,7 @@ function Studio() {
                 2D
               </button>
               <button className={fuseMode?'on':''} onClick={()=>openFuses()}>{t('Запобіжники|Fuses')}</button>
+              <button onClick={()=>show('wiring')}>{t('База проводки|Wiring library')}</button>
             </div>
           )}
           <span />
@@ -1104,7 +1106,7 @@ function Studio() {
           )
         })}
       </nav>
-      {modal && dialog()}
+      {modal === 'wiring' ? <WiringLibrary en={en} close={()=>show('')} /> : modal && dialog()}
     </>
   )
 }

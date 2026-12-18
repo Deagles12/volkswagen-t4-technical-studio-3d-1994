@@ -73,3 +73,7 @@ The [Type17-hosted 549-page PDF](https://www.type17.net/type17_infos/doc/t4/91-9
 
 ### Interactive fuse map
 The 22 main switchable slots use the 1992 archival owner handbook assignments and 1991–95 board ratings. S39 and S78 are separately shown for the conditional early AAB diagrams. Related conductor IDs are explicitly curated from the archive register; they are not inferred by matching amperage and do not constitute a complete end-to-end circuit. S6 has a documented 20 A diagram versus 30 A general list conflict. Only S1/S21 have existing illustrative 3D traces; other selections illuminate available model components, not verified wire routes.
+
+### Electrical library
+
+Volkswagen Classic Parts lists the generator voltage regulator [028 903 803 FX](https://www.volkswagen-classic-parts.com/catalog/de_de/part/028903803FX), central electrics [357 937 039](https://www.volkswagen-classic-parts.com/catalog/de_de/part/357937039) and rear wiper controller [191 955 529](https://www.volkswagen-classic-parts.com/catalog/de_de/part/191955529) for the early T4 model group. Individual vehicle and generator fitment require verification. Other component entries identify functions to research, with no verified OEM number or pinout. User-entered records remain separately labelled local entries.
