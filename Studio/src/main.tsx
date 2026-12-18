@@ -136,6 +136,8 @@ const cameras = {
   inside: 'Салон|Interior',
   motor: 'Під капотом|Engine bay',
   electrical: 'Проводка|Wiring',
+  board: 'Блок електрики|Electrical board',
+  wire: 'Вибраний провід|Selected conductor',
   focus: 'Деталь|Part',
 }
 const book = 'https://westfaliat4.info/1991_VW_T4_Owners_Manual_GermanWM.pdf#page=153',
@@ -808,7 +810,7 @@ function Studio() {
               {cam && (
                 <div className="menu">
                   {Object.entries(cameras)
-                    .slice(0, -1)
+                    .filter(([key]) => !['focus', 'board', 'wire'].includes(key))
                     .map(([k, v]) => (
                       <button
                         key={k}

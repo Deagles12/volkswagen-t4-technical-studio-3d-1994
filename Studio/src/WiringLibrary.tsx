@@ -166,15 +166,25 @@ export default function WiringLibrary({ en, close }: { en: boolean; close: () =>
   const [local, setLocal] = useState(initialEntries),
     [query, Q] = useState(''),
     [group, G] = useState('all'),
+    [family, setFamily] = useState('all'),
     [kind, K] = useState<'wire' | 'part'>('wire'),
     [draft, D] = useState<Entry | null>(null),
     [note, N] = useState('')
   const all = useMemo(() => [...baseEntries(en), ...local], [en, local])
+  const families = [
+    ...new Set(
+      archivalWireSegments.flatMap((wire) => {
+        const number = wire.id.match(/^(\d+)\//)?.[1]
+        return number ? [number] : []
+      }),
+    ),
+  ].sort((a, b) => Number(a) - Number(b))
   const search = query.toLowerCase().replaceAll(',', '.').trim().split(/\s+/).filter(Boolean)
   const filtered = all.filter(
     (e) =>
       e.kind === kind &&
       (group === 'all' || e.group === group) &&
+      (kind !== 'wire' || family === 'all' || e.id.startsWith(family + '/')) &&
       search.every((q) =>
         [
           e.id,
@@ -364,6 +374,24 @@ export default function WiringLibrary({ en, close }: { en: boolean; close: () =>
               </option>
             ))}
           </select>
+          {kind === 'wire' && (
+            <select
+              aria-label={t('Сім’я схем', 'Diagram family')}
+              value={family}
+              onChange={(e) => setFamily(e.target.value)}
+            >
+              <option value="all">{t('Усі схеми', 'All diagrams')}</option>
+              {families.map((number) => (
+                <option key={number} value={number}>
+                  {number === '39'
+                    ? '39 · 1X'
+                    : number === '40'
+                      ? '40 · AAB'
+                      : `${t('Схема', 'Diagram')} ${number}`}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className="wl-caption">
           {filtered.length} / {all.filter((e) => e.kind === kind).length} ·{' '}
@@ -465,7 +493,16 @@ export default function WiringLibrary({ en, close }: { en: boolean; close: () =>
                       {e.reference || t('Джерело', 'Source')} <ExternalLink size={12} />
                     </a>
                   )}
-                  {e.kind === 'wire' && e.status === 'archive' && <button onClick={()=>{showWire(e.id);close()}}>3D ↗</button>}
+                  {e.kind === 'wire' && e.status === 'archive' && (
+                    <button
+                      onClick={() => {
+                        showWire(e.id)
+                        close()
+                      }}
+                    >
+                      3D ↗
+                    </button>
+                  )}
                   {e.status === 'local' && (
                     <div className="wl-actions">
                       <button title={t('Редагувати', 'Edit')} onClick={() => D({ ...e })}>

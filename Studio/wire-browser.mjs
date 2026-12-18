@@ -26,6 +26,15 @@ try {
   await page.waitForTimeout(1000)
   await page.screenshot({path:'captures/trace3d.png'})
   await page.locator('button').filter({hasText:'База проводки'}).click()
+  const family = page.getByLabel('Сім’я схем')
+  if (process.env.T4_URL === undefined || await family.count()) {
+    await family.selectOption('40')
+    await page.locator('.wl-filters input').fill('J235/2')
+    assert.equal(await page.locator('.wl-entry').count(),1)
+    await family.selectOption('39')
+    assert.equal(await page.locator('.wl-entry').count(),0)
+    await family.selectOption('all')
+  }
   await page.locator('.wl-filters input').fill('R T8/7')
   await page.locator('.wl-entry').filter({hasText:'Q/5'}).first().getByRole('button',{name:'3D ↗'}).click()
   assert.match(await page.locator('.et-endpoints').innerText(),/Q\/5[\s\S]*R T8\/7/)
