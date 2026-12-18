@@ -79,6 +79,10 @@ const status = {
   schema: false,
   fuseView: false,
   fuseSlot: 0,
+  wireId: '',
+  wireChain: false,
+  relaySlot: 0,
+  boardMode: false,
   power: true,
   drive: { ...controls },
   view: 'home',
@@ -132,10 +136,22 @@ export function switchMode(mode: number) {
     schema: false,
     fuseView: false,
     fuseSlot: 0,
+    wireId: '',
+    wireChain: false,
+    relaySlot: 0,
+    boardMode: false,
     fault: circuit === s.circuit ? s.fault : 'ok',
     circuit: !s.config.audio && circuit === 'radio' ? 'headlightL' : circuit,
     open: [],
     drive: { ...controls, load: s.drive.load, rpm: mode === 5 ? 900 : 0 },
   })
   view(mode === 4 ? 'electrical' : mode === 5 ? 'motor' : 'home')
+}
+export function showWire(id:string){
+  set({mode:4,wireId:id,wireChain:false,boardMode:false,relaySlot:0,fuseSlot:0,fuseView:false,schema:false,selected:'',isolated:'',hidden:[],highlight:[]})
+  view('wire')
+}
+export function showBoard(fuseSlot=0,relaySlot=0){
+  set({mode:4,boardMode:true,wireId:'',wireChain:false,relaySlot,fuseSlot,fuseView:false,schema:false,selected:'',isolated:'',hidden:[],highlight:[]})
+  view('board')
 }

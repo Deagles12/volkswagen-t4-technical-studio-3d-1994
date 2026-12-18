@@ -8,6 +8,7 @@ import { cabin } from './cabin'
 import { mechanics } from './mechanics'
 import { solve } from './circuitModel'
 import { fuseRoute } from './fuseRoutes'
+import { selectedPlans } from './wireRoutes3D'
 import { get, set, useStudio, groupOf, outer, available, depth, select, view } from './state'
 
 const v = (...p: number[]) => new T.Vector3(...p)
@@ -241,6 +242,9 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
   orbit.zoomSpeed = 0.92
   const root = new T.Group()
   scene.add(root)
+  const selectedWires = new T.Group()
+  scene.add(selectedWires)
+  let selectedWiresKey = ''
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const lod = () =>
     !gpu ||
@@ -360,10 +364,40 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
       expanded = s.mode === 3,
       partsMode = s.mode === 2
     const focusFuse = active && s.fuseSlot ? fuseRoute(s.fuseSlot) : undefined
+    const plans = active && !s.boardMode ? selectedPlans(s.wireId,s.fuseSlot,s.wireChain) : []
+    const planKey=active&&!s.boardMode?[s.wireId,s.fuseSlot,s.config.long,s.wireChain].join(':'):''
+    if(planKey!==selectedWiresKey){
+      dispose(selectedWires);selectedWires.clear();selectedWiresKey=planKey
+      const palette:Record<string,number>={ro:0xe84746,br:0x996044,sw:0x454a55,ws:0xf2f3f5,ge:0xf3c844,gn:0x36ca75,bl:0x48aaff,gr:0x9ca6b0,li:0xb68afa}
+      for(const plan of plans){
+        const points=plan.anchors.map(a=>v(a.point[0]+(s.config.long?extend(a.point[0]):0),a.point[1],a.point[2]))
+        const color=palette[plan.wire.color?.split('/')[0]||'']||0x58a6ff
+        for(let i=1;i<points.length;i++){
+          const start=points[i-1],end=points[i]
+          const mid=start.clone().lerp(end,.5);mid.y+=.08
+          const path=new T.CatmullRomCurve3([start,mid,end])
+          const mesh=new T.Mesh(new T.TubeGeometry(path,28,.009,8),new T.MeshBasicMaterial({color}))
+          mesh.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(mesh)
+          const stripes=plan.wire.color?.split('/').slice(1)||[]
+          // Colored bands distinguish documented multi-color insulation at this schematic scale.
+          for(let j=0;j<stripes.length;j++)for(let k=1;k<=5;k++){
+            const t=(k-.42+j*.20)/6, finish=Math.min(.99,t+.025)
+            const stripePath=new T.CatmullRomCurve3([path.getPointAt(t),path.getPointAt((t+finish)/2),path.getPointAt(finish)])
+            const stripe=new T.Mesh(new T.TubeGeometry(stripePath,4,.010,8),new T.MeshBasicMaterial({color:palette[stripes[j]]||0xffffff}))
+            stripe.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(stripe)
+          }
+        }
+        points.forEach((point,i)=>{
+          const node=new T.Mesh(new T.SphereGeometry(i===0||i===points.length-1?.025:.018,12,8),new T.MeshBasicMaterial({color:0xe6edf3}))
+          node.position.copy(point);node.userData={id:'wiring',wireId:plan.wire.id};selectedWires.add(node)
+        })
+      }
+    }
+    selectedWires.visible=active&&!s.schema&&!s.fuseView&&!s.boardMode
     const inner = sel && !outer(sel) && !sel.startsWith('wheel')
     for (const [id, { o, size }] of parts) {
       const high = id === sel || s.highlight.includes(id)
-      const trace = focusFuse ? ['fuses','battery', ...focusFuse.parts, ...(focusFuse.trace ? ['wiring','ground'] : [])].includes(id) : [
+      const trace = s.boardMode?['fuses','relay'].includes(id):plans.length?['fuses',...plans.flatMap(p=>p.parts)].includes(id):focusFuse ? ['fuses','battery', ...focusFuse.parts, ...(focusFuse.trace ? ['wiring','ground'] : [])].includes(id) : [
         'battery',
         s.circuit,
         'ground',
@@ -437,6 +471,8 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
           if(n.userData.fuseSlot===focusFuse.slot){m.color.set(0xffce67);m.emissive?.set(0xff9600)}
           else {m.color.multiplyScalar(.28);m.emissive?.set(0x000000)}
         }
+        if(s.boardMode && id==='fuses' && n.userData.fuseSlot){m.color.copy(a.color);if(n.userData.fuseSlot===s.fuseSlot)m.emissive?.set(0xff9600)}
+        if(s.boardMode && id==='relay' && n.userData.relaySlot===s.relaySlot)m.emissive?.set(0xff9600)
         m.wireframe = s.wireframe
         n.userData.ghost = ghost
         n.renderOrder = ghost ? 3 : 0
@@ -444,7 +480,7 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
     }
     for (const t of wires.traces)
       t.mesh.visible =
-        (active
+        (!plans.length&&!s.boardMode)&&(active
           ? focusFuse ? t.id === focusFuse.trace : t.id === s.circuit
           : diag
             ? s.highlight.includes(t.id) ||
@@ -536,6 +572,17 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
         }
         break
     }
+    if(s.mode===4&&s.boardMode){
+      target.set(-1.075,.883,.711);dir=v(1,.04,.01);r=Math.max(.19,.15/a)/f
+    }else if(s.mode===4&&(s.wireId||s.fuseSlot)&&!s.fuseView){
+      const plans=selectedPlans(s.wireId,s.fuseSlot,s.wireChain)
+      if(plans.length){
+        const bounds=new T.Box3()
+        for(const p of plans)for(const anchor of p.anchors){const [x,y,z]=anchor.point;bounds.expandByPoint(v(x+(s.config.long?extend(x):0),y,z))}
+        bounds.getCenter(target);const size=bounds.getSize(v());dir=v(-.80,.56,1)
+        r=Math.max(.90,(Math.max(size.x,size.z)*.68+.40)/Math.max(.7,a),size.y*.75+.42)/f
+      }
+    }
     eye.copy(target).addScaledVector(dir.normalize(), r)
     tween = 1
     dirty = true
@@ -598,11 +645,13 @@ export async function mount(host: HTMLElement, ready: (cpu: boolean) => void) {
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return
     pointer.set(((e.clientX - b.x) / b.width) * 2 - 1, 1 - ((e.clientY - b.y) / b.height) * 2)
     ray.setFromCamera(pointer, camera)
-    const hit = ray.intersectObject(root).find(({ object: o }) => {
+    const hit = ray.intersectObjects([root,selectedWires]).find(({ object: o }) => {
       for (let p: T.Object3D | null = o; p; p = p.parent) if (!p.visible) return false
       return !o.userData.ghost && o.userData.id
     })
-    if(hit && get().mode===4 && hit.object.userData.id==='fuses') set({fuseView:true,fuseSlot:hit.object.userData.fuseSlot||get().fuseSlot||1,schema:false,selected:'',isolated:''})
+    if(hit && get().mode===4 && hit.object.userData.wireId){set({wireId:hit.object.userData.wireId,wireChain:false,boardMode:false,fuseSlot:0,relaySlot:0});view('wire')}
+    else if(hit && get().mode===4 && hit.object.userData.id==='fuses') {set({boardMode:true,wireId:'',fuseView:false,fuseSlot:hit.object.userData.fuseSlot||get().fuseSlot||1,relaySlot:0,schema:false,selected:'',isolated:''});view('board')}
+    else if(hit && get().mode===4 && hit.object.userData.id==='relay'){set({boardMode:true,wireId:'',fuseView:false,fuseSlot:0,relaySlot:hit.object.userData.relaySlot||0,schema:false,selected:'',isolated:''});view('board')}
     else if (hit) select(hit.object.userData.id)
     else if (get().selected) select('')
   }

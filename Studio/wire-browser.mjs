@@ -1,0 +1,36 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+
+const browser = await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+try {
+  const page = await browser.newPage({viewport:{width:1440,height:900}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(process.env.T4_URL || new URL('../T4-Studio.html',import.meta.url).href)
+  await page.locator('nav button').nth(4).click()
+  await page.locator('.et-actions button').first().click()
+  await page.locator('.et-tag.fuse').first().waitFor({state:'attached'})
+  assert.equal(await page.locator('.et-tag.fuse').count(),22)
+  assert.equal(await page.locator('.et-tag.relay').count(),25)
+  await page.waitForTimeout(1200)
+  await page.locator('.et-tag.fuse').nth(20).click()
+  assert.match(await page.locator('.et-panel h3').innerText(),/S21 · 15 A/)
+  await page.screenshot({path:'captures/board3d.png'})
+  await page.locator('.et-tag.relay').nth(13).click()
+  assert.match(await page.locator('.et-panel h3').innerText(),/R14 · J235/)
+  await page.locator('.et-row').filter({hasText:'S78'}).click()
+  assert.match(await page.locator('.et-panel h3').innerText(),/S78 · 10 A/)
+  await page.locator('.et-row').filter({hasText:'J235/2'}).click()
+  assert.match(await page.locator('.et-endpoints').innerText(),/S78 output[\s\S]*J235\/2/)
+  await page.locator('.et-panel .et-primary').click()
+  await page.waitForTimeout(1000)
+  await page.screenshot({path:'captures/trace3d.png'})
+  await page.locator('button').filter({hasText:'База проводки'}).click()
+  await page.locator('.wl-filters input').fill('R T8/7')
+  await page.locator('.wl-entry').filter({hasText:'Q/5'}).first().getByRole('button',{name:'3D ↗'}).click()
+  assert.match(await page.locator('.et-endpoints').innerText(),/Q\/5[\s\S]*R T8\/7/)
+  await page.waitForTimeout(1000)
+  await page.screenshot({path:'captures/radio-wire.png'})
+  assert.deepEqual(errors,[])
+  console.log('PASS 22 fuse positions, 25 holders, S78/J235, selected conductor, connected segments, library selection')
+}finally{await browser.close()}

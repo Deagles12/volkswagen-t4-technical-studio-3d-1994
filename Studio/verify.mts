@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { documentedParts, historicalFuses, extraHistoricalFuses, modelWires } from './src/wiringEvidence.ts'
 import { archivalWireSegments, archivedFuseRatings } from './src/archivalWiring.ts'
 import { fuseRoutes, routeWires } from './src/fuseRoutes.ts'
+import { wirePlan, connectedWires, relayPositions } from './src/wireRoutes3D.ts'
 assert.equal(new Set(archivalWireSegments.map(w=>w.id)).size, archivalWireSegments.length)
 assert(archivalWireSegments.length >= 90)
 assert(archivalWireSegments.every(w=>w.gaugeMm2 && w.color && w.fromPin && w.toPin && w.source?.page && w.source?.track && w.lengthMm===null))
@@ -24,7 +25,18 @@ assert(routeWires(21).some(w=>w.toPin==='R T8/7'))
 assert(!routeWires(21).some(w=>w.toPin==='U1/2'))
 assert(routeWires(22).some(w=>w.toPin==='U1/2'))
 assert.equal(routeWires(18).length,0)
-assert(routeWires(39).every(w=>w.id.startsWith('40/3-40-')))
+assert(routeWires(39).every(w=>w.id.startsWith('40/3-40-')||w.id.startsWith('39/3-40-')))
+assert.equal(routeWires(42).length,26)
+assert(routeWires(43).some(w=>w.id==='47/1-3-fuse-out'))
+assert(routeWires(92).some(w=>w.id==='46/2-15-mirror-fuse-out'))
+assert.equal(relayPositions.length,25)
+for(const wire of archivalWireSegments){
+ const plan=wirePlan(wire)
+ assert.equal(plan.anchors[0].label,wire.fromPin)
+ assert.equal(plan.anchors.at(-1)?.label,wire.toPin)
+ assert(plan.anchors.every(a=>a.point.every(Number.isFinite)))
+ assert(connectedWires(wire).every(w=>w.source?.document.match(/\d+\//)?.[0]===wire.source?.document.match(/\d+\//)?.[0]))
+}
 assert(routeWires(78).some(w=>w.toPin==='V51/1'))
 assert.equal(fuseRoutes.find(f=>f.slot===6)?.diagramAmps,20)
 assert.equal(archivalWireSegments.find(w=>w.id==='40/1-8–11-main-positive')?.gaugeMm2,25)

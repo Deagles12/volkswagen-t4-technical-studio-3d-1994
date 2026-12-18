@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { set, useStudio } from './state'
+import { set, useStudio, showWire as focusWire } from './state'
 import { routeWires } from './fuseRoutes'
 import { archivalWireSegments, archiveCircuitNames, archiveDocument, archivedFuseRatings, periodArchive, archiveIndex } from './archivalWiring'
 import type { WireSpec } from './wiringEvidence'
@@ -19,6 +19,7 @@ export default function ArchivalWiringPanel({en,circuit}:{en:boolean;circuit:str
    <div className="we-meta"><b>{w.gaugeMm2} mm²</b> · {wireColor(w.color!,en)} ({w.color}) {w.fuseAmps!==null?' · '+w.fuseAmps+' A':''}</div>
    <small>{t('Схема','Diagram')} {w.source?.document.split(' · ').at(-1)} · {t('стор.','p.')} {w.source?.page} · {t('доріжка','track')} {w.source?.track} <a href={w.source?.url} target="_blank" rel="noreferrer">↗</a></small>
    <small>{w.source?.applicability}</small>
+   <button className="fx-link" onClick={()=>focusWire(w.id)}>3D ↗</button>
  </div>
  return <details className="we-transcript" open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}>
  <summary>{t('Реальні дані схем 1991–95','1991–95 diagram facts')} ({archivalWireSegments.length})</summary>

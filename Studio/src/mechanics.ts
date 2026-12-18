@@ -560,27 +560,34 @@ export function mechanics(cylinders: number) {
     cyl(battery, s > 0 ? red : black, -1.68 + s * 0.105, 0.971, 0.579, 0.017, 0.028, 'y')
   box(fuses, dark, -1.12, 0.76, 0.711, 0.068, 0.051, 0.251)
   for (let j = 0; j < 22; j++)
-    box(fuses, ({10:red,15:blue,20:gold,30:teal})[archivedFuseRatings[j]], -1.08, 0.76, 0.596 + j * 0.011, 0.022, 0.031, 0.008).userData.fuseSlot=j+1
+    box(fuses, ({10:red,15:blue,20:gold,30:teal})[archivedFuseRatings[j]], -1.08, 0.76, 0.827 - j * 0.011, 0.022, 0.031, 0.008).userData.fuseSlot=j+1
   box(relay, iron, -1.12, 0.835, 0.711, 0.059, 0.098, 0.251)
   for (let j = 0; j < 12; j++)
     box(
       relay,
-      j === 8 ? gold : dark,
+      dark,
       -1.078,
-      0.813 + 0.046 * Math.floor(j / 6),
-      0.611 + 0.04 * (j % 6),
+      0.859 - 0.046 * Math.floor(j / 6),
+      0.811 - 0.04 * (j % 6),
       0.045,
       0.039,
       0.034,
       0.004,
-    )
+    ).userData.relaySlot=j+1
+  // Optional upper carrier as depicted on sheets 39 and 40 (positions 13–25).
+  box(relay,iron,-1.12,.939,.711,.055,.095,.251)
+  for(let slot=13;slot<=25;slot++){
+    const y=slot===25?1.012:.915+Math.floor((slot-13)/6)*.046
+    const z=slot===25?.611:.811-((slot-1)%6)*.04
+    box(relay,slot===14?dark:slot===20?red:iron,-1.078,y,z,.032,.039,.034,.003).userData.relaySlot=slot
+  }
 
   // Batch rigid subassemblies by finish. Keep moving links independent.
   group.traverse((obj) => {
     if (!(obj instanceof T.Group)) return
     const buckets = new Map<number, T.Mesh[]>()
     for (const child of obj.children) {
-      if (!(child instanceof T.Mesh) || (child.userData.link || child.userData.fuseSlot)) continue
+      if (!(child instanceof T.Mesh) || (child.userData.link || child.userData.fuseSlot || child.userData.relaySlot)) continue
       const color = child.material.color.getHex()
       if (!buckets.has(color)) buckets.set(color, [])
       buckets.get(color)!.push(child)

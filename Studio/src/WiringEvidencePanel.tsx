@@ -8,8 +8,8 @@ export default function WiringEvidence({en,circuit}:{en:boolean;circuit:string})
   const fuseSlot=useStudio(s=>s.fuseSlot)
   const wires=modelWires.filter(w=>w.circuit===circuit)
   const na=t('Немає підтвердження','Unverified')
-  return <section className="we-panel" aria-label={t('Заводська проводка','OEM wiring evidence')}>
-    <h3>{t('Заводська проводка','OEM wiring evidence')}</h3>
+  return <section className="we-panel" aria-label={t('Проводка та джерела','Wiring and sources')}>
+    <h3>{t('Проводка та джерела','Wiring and sources')}</h3>
     <p className="we-warning">{t('Модельний рік 1994 (70-R), шасі до 70-R-100 000. Двигун, КПП та опції ще не звірено. AAB у стенді — припущення. Схеми й кольори 3D умовні. Не використовувати наведені архівні номінали як інструкцію для заміни запобіжників або монтажу.','Model year 1994 (70-R), chassis before 70-R-100 000. Engine, gearbox and equipment unverified. The AAB in the studio is an assumption. 3D traces and colors are illustrative. Do not use archival fuse values as replacement or installation instructions.')}</p>
     <details><summary>{t('Вибір заводських схем за шасі','Chassis-specific diagram selection')}</summary>
       <p>{t('Діапазон шасі відповідає джгуту центрального замка 701 971 122 A, якщо замок встановлено.','Chassis range matches central locking harness 701 971 122 A if central locking is fitted.')} <a href="https://www.volkswagen-classic-parts.com/catalog/en_de/part/701971122A" target="_blank" rel="noreferrer">VW 971-037 ↗</a></p>
@@ -44,3 +44,4 @@ export default function WiringEvidence({en,circuit}:{en:boolean;circuit:string})
     <p>{t('Офіційні джерела Volkswagen:','Official Volkswagen sources:')} <a href={erwin} target="_blank" rel="noreferrer">erWin ↗</a> · <a href={erwinAccess} target="_blank" rel="noreferrer">{t('умови доступу','access details')} ↗</a> · <a href={transition} target="_blank" rel="noreferrer">{t('перехід на новий портал','portal transition')} ↗</a></p>
   </section>
 }
+

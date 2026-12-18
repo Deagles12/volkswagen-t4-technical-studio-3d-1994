@@ -59,7 +59,9 @@ import Connector from './Connector'
 import WiringEvidence from './WiringEvidencePanel'
 import FuseExplorer from './FuseExplorer'
 import WiringLibrary from './WiringLibrary'
-import { fuseRoute } from './fuseRoutes'
+import ElectricalTracePanel from './ElectricalTracePanel'
+import { fuseRoute, fuseRoutes } from './fuseRoutes'
+import { fusePoint, relayPoint, relayPositions, wireById, wirePlan } from './wireRoutes3D'
 import { Logo, Blueprint } from './BluePrint'
 import {
   get,
@@ -73,6 +75,8 @@ import {
   doors,
   toggle,
   view,
+  showWire,
+  showBoard,
 } from './state'
 import { catalog } from './catalog'
 import '@fontsource-variable/inter'
@@ -195,13 +199,13 @@ function Studio() {
   const motor = c.motor === 'AAB' ? '2.4 D' : '1.9 D'
   const activeParts = systems.map((g) => g.filter((x) => available(x, c)))
   const openFuses = (slot = get().fuseSlot || 1) => {
-    set({fuseView:true, fuseSlot:slot, schema:false, selected:'', isolated:'', hidden:[]})
+    set({fuseView:true, fuseSlot:slot, wireId:'',boardMode:false,relaySlot:0,schema:false, selected:'', isolated:'', hidden:[]})
     F(false)
     if(narrow()) { L(false); R(false) }
   }
   const go = (key: string) => {
-    if(m===4 && key==='fuses') { openFuses(); return }
-    if(m===4) set({fuseSlot:0,fuseView:false})
+    if(m===4 && (key==='fuses'||key==='relay')) { showBoard(key==='fuses'?get().fuseSlot||1:0,key==='relay'?1:0); R(true);return }
+    if(m===4) set({fuseSlot:0,fuseView:false,wireId:'',boardMode:false,relaySlot:0})
     if (key && !available(key, get().config)) set({ config: { ...get().config, audio: true } })
     if (key && get().schema) set({ schema: false })
     select(key)
@@ -577,7 +581,8 @@ function Studio() {
           {icon('Згорнути панель|Collapse panel', PanelRightClose, () => R(false))}
         </div>
         <div className="inscroll">
-          {m === 4 && !fuseMode && s.fuseSlot===0 &&
+          {m === 4 && !fuseMode && <ElectricalTracePanel en={en}/>}
+          {m === 4 && !fuseMode && s.fuseSlot===0 && !s.wireId && !s.boardMode &&
             (!schema ? (
               circuit(true)
             ) : (
@@ -612,9 +617,9 @@ function Studio() {
                 </p>
               </div>
             ))}
-          {m===4 && s.fuseSlot>0 && !fuseMode && <div className="card"><button className="config-btn" onClick={()=>openFuses()}>{t('До карти запобіжників|Back to fuse map')}</button><button className="config-btn" onClick={()=>set({fuseSlot:0})}>{t('Скинути виділення|Clear fuse selection')}</button></div>}
+          {m===4 && (s.fuseSlot>0||s.wireId||s.boardMode) && !fuseMode && <div className="card"><button className="config-btn" onClick={()=>{set({fuseSlot:0,wireId:'',boardMode:false,relaySlot:0});view('electrical')}}>{t('Скинути виділення|Clear selection')}</button></div>}
           {m === 4 && <WiringEvidence en={en} circuit={s.circuit} />}
-          {m === 4 && !fuseMode && s.fuseSlot===0 && s.circuit === 'radio' && <Connector en={en} />}
+          {m === 4 && !fuseMode && s.fuseSlot===0 && !s.boardMode && !s.wireId && s.circuit === 'radio' && <Connector en={en} />}
           {m === 5 && (
             <Motion
               en={en}
@@ -655,10 +660,13 @@ function Studio() {
         }}
       >
         <div className="host" ref={host} style={{ visibility: diagram ? 'hidden' : 'visible' }}>
+          {m===4&&!diagram&&s.boardMode&&fuseRoutes.slice(0,22).map(f=><button key={'f'+f.slot} data-pin={fusePoint(f.slot).join(',')} data-wire="yes" className={'et-tag fuse '+(s.fuseSlot===f.slot?'on':'')} title={f.name[+en]+' · '+f.amps+' A'} onClick={()=>{showBoard(f.slot);R(true)}}><span>S{f.slot}</span><small>{f.amps}A</small></button>)}
+          {m===4&&!diagram&&s.boardMode&&relayPositions.map(r=><button key={'r'+r[0]} data-pin={relayPoint(r[0]).join(',')} data-wire="yes" className={'et-tag relay '+(s.relaySlot===r[0]?'on':'')} title={r[en?3:2]} onClick={()=>{showBoard(0,r[0]);R(true)}}>R{r[0]}</button>)}
+          {m===4&&!diagram&&!s.boardMode&&s.wireId&&wireById(s.wireId)&&wirePlan(wireById(s.wireId)!).anchors.map((a,i)=><span key={i} data-pin={a.point.join(',')} data-wire="yes" className={'et-tag wire '+(i?'end':'')}>{a.label}</span>)}
           {m === 4 &&
             !diagram &&
             !id &&
-            !s.fuseSlot &&
+            !s.fuseSlot && !s.wireId && !s.boardMode &&
             s.view === 'electrical' &&
             s.pins &&
             [
@@ -779,10 +787,10 @@ function Studio() {
         )}
         {schema && !fuseMode && <div className="schema">{circuit(false)}</div>}
         {fuseMode && <div className="schema"><FuseExplorer en={en} slot={s.fuseSlot} onSelect={slot=>set({fuseSlot:slot})} on3D={()=>{
-          set({fuseView:false,schema:false,selected:'',isolated:'',hidden:[]})
-          view(fuseRoute(s.fuseSlot)?.trace?'electrical':'home')
+          set({fuseView:false,schema:false,boardMode:false,wireId:'',selected:'',isolated:'',hidden:[]})
+          view('wire')
         }}/></div>}
-        {!diagram && m===4 && s.fuseSlot>0 && <div className="fx-3d-note"><b>S{s.fuseSlot} · {fuseRoute(s.fuseSlot)?.name[+en]}</b>{fuseRoute(s.fuseSlot)?.trace?t('Умовна 3D-траса; точні сегменти у вкладці запобіжників.|Illustrative 3D path; see fuse map for documented segments.'):t('Виділено доступні компоненти. Точна траса ще не змодельована.|Available components highlighted; exact route not yet modeled.')}</div>}
+        {!diagram && m===4 && !s.boardMode && (s.fuseSlot>0||s.wireId) && <div className="fx-3d-note"><b>{s.wireId?wireById(s.wireId)?.label[+en]:'S'+s.fuseSlot+' · '+fuseRoute(s.fuseSlot)?.name[+en]}</b>{t('Відрізки за контактами зі схем; фізичний маршрут умовний.|Segments follow diagram endpoints; physical routing is schematic.')}</div>}
         <div className="tools">
           {(!left || full) &&
             icon('Компоненти|Components', PanelLeftOpen, () => {
@@ -823,14 +831,14 @@ function Studio() {
                 className={!diagram ? 'on' : ''}
                 onClick={() => {
                   set({ schema: false, fuseView:false })
-                  view(s.fuseSlot&&!fuseRoute(s.fuseSlot)?.trace?'home':'electrical')
+                  view(s.boardMode?'board':s.fuseSlot||s.wireId?'wire':'electrical')
                 }}
               >
                 3D
               </button>
               <button
                 className={schema && !fuseMode ? 'on' : ''}
-                onClick={() => set({ schema: true, fuseView:false, fuseSlot:0, selected: '', isolated: '' })}
+                onClick={() => set({ schema: true, fuseView:false, fuseSlot:0, wireId:'',boardMode:false,relaySlot:0, selected: '', isolated: '' })}
               >
                 2D
               </button>

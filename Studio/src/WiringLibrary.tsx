@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Search, Plus, X, Download, Pencil, Trash2, ExternalLink } from 'lucide-react'
 import { archivalWireSegments, archiveCircuitNames } from './archivalWiring'
 import { documentedParts, scopeGroups, catalogBase } from './wiringEvidence'
+import { showWire } from './state'
 import './wiringLibrary.css'
 
 type Entry = {
@@ -464,6 +465,7 @@ export default function WiringLibrary({ en, close }: { en: boolean; close: () =>
                       {e.reference || t('Джерело', 'Source')} <ExternalLink size={12} />
                     </a>
                   )}
+                  {e.kind === 'wire' && e.status === 'archive' && <button onClick={()=>{showWire(e.id);close()}}>3D ↗</button>}
                   {e.status === 'local' && (
                     <div className="wl-actions">
                       <button title={t('Редагувати', 'Edit')} onClick={() => D({ ...e })}>

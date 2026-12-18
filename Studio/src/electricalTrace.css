@@ -1,0 +1,129 @@
+.et-panel {
+  padding: 12px 15px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #dce7f1;
+  border-bottom: 1px solid #34414d;
+}
+.et-panel p {
+  color: #a9bac9;
+  margin: 7px 0 12px;
+}
+.et-panel h3 {
+  color: #efcf90;
+  font-size: 16px;
+  margin: 12px 0 6px;
+}
+.et-panel h4 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+}
+.et-panel button {
+  cursor: pointer;
+  border: 1px solid #3d526a;
+  background: #1e3045;
+  color: #cce2f7;
+  border-radius: 5px;
+  padding: 7px;
+  text-align: left;
+}
+.et-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.et-panel .et-primary {
+  display: block;
+  width: 100%;
+  border-color: #61a5df;
+  background: #234a70;
+}
+.et-row {
+  display: flex !important;
+  width: 100%;
+  align-items: flex-start;
+  flex-direction: column;
+  margin: 5px 0;
+  gap: 3px;
+}
+.et-panel small {
+  color: #96a9ba;
+  display: block;
+  font-size: 10px;
+}
+.et-panel a {
+  color: #82c0ff;
+  overflow-wrap: anywhere;
+}
+.et-endpoints {
+  display: grid;
+  gap: 7px;
+}
+.et-endpoints div {
+  background: #202c38;
+  padding: 7px 9px;
+  border-left: 2px solid #58a6ff;
+}
+.et-endpoints code {
+  color: #bfe1ff;
+}
+.et-note {
+  font-size: 11px;
+  color: #e0ba83 !important;
+}
+.et-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font:
+    10px 'IBM Plex Mono',
+    monospace;
+  background: #121922e8;
+  border: 1px solid #6f8da6;
+  color: #fff;
+  z-index: 4;
+  padding: 3px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.et-tag:hover,
+.et-tag.on {
+  border-color: #ffb85e;
+  color: #ffdb9b;
+  background: #57391d;
+}
+.et-tag.wire {
+  font-size: 11px;
+  transform: translate(-50%, -130%);
+  border-color: #7ac5ff;
+  pointer-events: none;
+}
+.et-tag.wire.end {
+  transform: translate(-50%, 35%);
+}
+.et-tag.fuse {
+  font-size: 9px;
+  padding: 2px 3px;
+  transform: translate(-50%, 52%);
+}
+.et-tag.relay {
+  transform: translate(-50%, -130%);
+}
+.et-tag.fuse {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.15;
+  align-items: center;
+  padding: 2px;
+  transform: translate(-50%, 62%);
+}
+.et-tag.fuse small {
+  font:
+    8px 'IBM Plex Mono',
+    monospace;
+  color: #b8c8d8;
+}
+.et-tag.fuse.on small {
+  color: #ffdb9b;
+}
